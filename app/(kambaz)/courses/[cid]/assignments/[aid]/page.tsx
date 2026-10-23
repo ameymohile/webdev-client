@@ -1,11 +1,13 @@
 import Link from "next/link";
+import * as db from "../../../../database";
 
 export default async function AssignmentEditor({
   params,
 }: {
   params: Promise<{ cid: string; aid: string }>;
 }) {
-  const { cid } = await params;
+  const { cid, aid } = await params;
+  const assignment = db.assignments.find((a) => a._id === aid);
   const input = "w-full rounded border border-neutral-300 px-3 py-2";
   const label = "pt-2 sm:text-right";
   return (
@@ -13,7 +15,12 @@ export default async function AssignmentEditor({
       <label htmlFor="wd-name" className="mb-1 block">
         Assignment Name
       </label>
-      <input id="wd-name" defaultValue="A1 - ENV + HTML" className={`${input} mb-4`} />
+      <input
+        id="wd-name"
+        defaultValue={assignment?.title ?? ""}
+        className={`${input} mb-2`}
+      />
+      <p className="mb-4 text-sm text-neutral-500">Assignment id: {aid}</p>
       <label htmlFor="wd-description" className="mb-1 block">
         Description
       </label>
@@ -21,14 +28,14 @@ export default async function AssignmentEditor({
         id="wd-description"
         rows={6}
         className={`${input} mb-6 font-sans`}
-        defaultValue="The assignment is available online Submit a link to the landing page of your Web application running on Vercel."
+        defaultValue={assignment?.description ?? ""}
       />
 
       <div className="grid grid-cols-1 items-start gap-x-4 gap-y-2 sm:grid-cols-[160px_1fr] sm:gap-y-4">
         <label htmlFor="wd-points" className={label}>
           Points
         </label>
-        <input id="wd-points" defaultValue={100} className={input} />
+        <input id="wd-points" defaultValue={assignment?.points ?? 100} className={input} />
 
         <label htmlFor="wd-group" className={label}>
           Assignment Group
@@ -90,7 +97,7 @@ export default async function AssignmentEditor({
           <input
             type="date"
             id="wd-due-date"
-            defaultValue="2026-05-13"
+            defaultValue={assignment?.due}
             className={`${input} mb-4`}
           />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -101,7 +108,7 @@ export default async function AssignmentEditor({
               <input
                 type="date"
                 id="wd-available-from"
-                defaultValue="2026-05-06"
+                defaultValue={assignment?.available}
                 className={input}
               />
             </div>
