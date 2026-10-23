@@ -1,6 +1,18 @@
 import { FaUserCircle } from "react-icons/fa";
+import * as db from "../../../../database";
 
-export default function PeopleTable() {
+export default async function PeopleTable({
+  params,
+}: {
+  params: Promise<{ cid: string }>;
+}) {
+  const { cid } = await params;
+  const { users, enrollments } = db;
+  const enrolled = users.filter((usr) =>
+    enrollments.some(
+      (enrollment) => enrollment.user === usr._id && enrollment.course === cid,
+    ),
+  );
   return (
     <div id="wd-people-table" className="overflow-x-auto">
       <table className="w-full border-collapse text-left text-sm">
@@ -15,116 +27,20 @@ export default function PeopleTable() {
           </tr>
         </thead>
         <tbody>
-          <tr className="odd:bg-neutral-50">
-            <td className="p-2 text-nowrap">
-              <FaUserCircle className="me-2 inline align-middle text-4xl text-neutral-500" />
-              Emily Carter
-            </td>
-            <td className="p-2">001234561S</td>
-            <td className="p-2">S101</td>
-            <td className="p-2">STUDENT</td>
-            <td className="p-2">2020-10-01</td>
-            <td className="p-2">10:21:32</td>
-          </tr>
-          <tr className="odd:bg-neutral-50">
-            <td className="p-2 text-nowrap">
-              <FaUserCircle className="me-2 inline align-middle text-4xl text-neutral-500" />
-              Michael Brooks
-            </td>
-            <td className="p-2">001234562S</td>
-            <td className="p-2">S101</td>
-            <td className="p-2">STUDENT</td>
-            <td className="p-2">2020-11-02</td>
-            <td className="p-2">23:32:23</td>
-          </tr>
-          <tr className="odd:bg-neutral-50">
-            <td className="p-2 text-nowrap">
-              <FaUserCircle className="me-2 inline align-middle text-4xl text-neutral-500" />
-              Sarah Mitchell
-            </td>
-            <td className="p-2">001234563S</td>
-            <td className="p-2">S101</td>
-            <td className="p-2">STUDENT</td>
-            <td className="p-2">2020-10-02</td>
-            <td className="p-2">13:21:32</td>
-          </tr>
-          <tr className="odd:bg-neutral-50">
-            <td className="p-2 text-nowrap">
-              <FaUserCircle className="me-2 inline align-middle text-4xl text-neutral-500" />
-              Ryan Thompson
-            </td>
-            <td className="p-2">001234564S</td>
-            <td className="p-2">S101</td>
-            <td className="p-2">TA</td>
-            <td className="p-2">2020-11-05</td>
-            <td className="p-2">11:22:33</td>
-          </tr>
-          <tr className="odd:bg-neutral-50">
-            <td className="p-2 text-nowrap">
-              <FaUserCircle className="me-2 inline align-middle text-4xl text-neutral-500" />
-              Amey Mohile
-            </td>
-            <td className="p-2">002345671S</td>
-            <td className="p-2">S102</td>
-            <td className="p-2">STUDENT</td>
-            <td className="p-2">2026-10-09</td>
-            <td className="p-2">14:05:12</td>
-          </tr>
-          <tr className="odd:bg-neutral-50">
-            <td className="p-2 text-nowrap">
-              <FaUserCircle className="me-2 inline align-middle text-4xl text-neutral-500" />
-              Deep Bhatt
-            </td>
-            <td className="p-2">002345672S</td>
-            <td className="p-2">S102</td>
-            <td className="p-2">STUDENT</td>
-            <td className="p-2">2026-10-08</td>
-            <td className="p-2">09:47:30</td>
-          </tr>
-          <tr className="odd:bg-neutral-50">
-            <td className="p-2 text-nowrap">
-              <FaUserCircle className="me-2 inline align-middle text-4xl text-neutral-500" />
-              Jason Alexander
-            </td>
-            <td className="p-2">002345673S</td>
-            <td className="p-2">S102</td>
-            <td className="p-2">STUDENT</td>
-            <td className="p-2">2026-10-07</td>
-            <td className="p-2">11:16:44</td>
-          </tr>
-          <tr className="odd:bg-neutral-50">
-            <td className="p-2 text-nowrap">
-              <FaUserCircle className="me-2 inline align-middle text-4xl text-neutral-500" />
-              Jane Sample
-            </td>
-            <td className="p-2">009999991S</td>
-            <td className="p-2">S199</td>
-            <td className="p-2">STUDENT</td>
-            <td className="p-2">2026-01-01</td>
-            <td className="p-2">00:00:00</td>
-          </tr>
-          <tr className="odd:bg-neutral-50">
-            <td className="p-2 text-nowrap">
-              <FaUserCircle className="me-2 inline align-middle text-4xl text-neutral-500" />
-              Alex Sample
-            </td>
-            <td className="p-2">009999992S</td>
-            <td className="p-2">S199</td>
-            <td className="p-2">STUDENT</td>
-            <td className="p-2">2026-01-01</td>
-            <td className="p-2">00:00:00</td>
-          </tr>
-          <tr className="odd:bg-neutral-50">
-            <td className="p-2 text-nowrap">
-              <FaUserCircle className="me-2 inline align-middle text-4xl text-neutral-500" />
-              Sam Sample
-            </td>
-            <td className="p-2">009999993S</td>
-            <td className="p-2">S199</td>
-            <td className="p-2">TA</td>
-            <td className="p-2">2026-01-01</td>
-            <td className="p-2">00:00:00</td>
-          </tr>
+          {enrolled.map((user) => (
+            <tr key={user._id} className="odd:bg-neutral-50">
+              <td className="wd-full-name p-2 text-nowrap">
+                <FaUserCircle className="me-2 inline align-middle text-4xl text-neutral-500" />
+                <span className="wd-first-name">{user.firstName}</span>{" "}
+                <span className="wd-last-name">{user.lastName}</span>
+              </td>
+              <td className="wd-login-id p-2">{user.loginId}</td>
+              <td className="wd-section p-2">{user.section}</td>
+              <td className="wd-role p-2">{user.role}</td>
+              <td className="wd-last-activity p-2">{user.lastActivity}</td>
+              <td className="wd-total-activity p-2">{user.totalActivity}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
