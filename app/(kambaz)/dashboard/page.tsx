@@ -7,8 +7,8 @@ import {
   useCoursesStore,
   type Course,
 } from "../store/coursesStore";
-import * as db from "../database";
 import { useAccountContext } from "../account/AccountContext";
+import { isEnrolled, useEnrollmentsStore } from "../store/enrollmentsStore";
 
 export default function Dashboard() {
   const courses = useCoursesStore((state) => state.courses);
@@ -16,18 +16,30 @@ export default function Dashboard() {
   const updateCourse = useCoursesStore((state) => state.updateCourse);
   const [course, setCourse] = useState<Course>(emptyCourse);
   const { currentUser } = useAccountContext();
-  const visibleCourses = currentUser
-    ? courses.filter((c) =>
-        db.enrollments.some(
-          (enrollment) =>
-            enrollment.user === currentUser._id && enrollment.course === c._id,
-        ),
-      )
-    : courses;
+  const enrollments = useEnrollmentsStore((state) => state.enrollments);
+  const enroll = useEnrollmentsStore((state) => state.enroll);
+  const unenroll = useEnrollmentsStore((state) => state.unenroll);
+  const [showAllCourses, setShowAllCourses] = useState(false);
+  const visibleCourses =
+    currentUser && !showAllCourses
+      ? courses.filter((c) => isEnrolled(enrollments, currentUser._id, c._id))
+      : courses;
 
   return (
     <div id="wd-dashboard">
-      <h1 id="wd-dashboard-title">Dashboard</h1>
+      <div className="flex items-center justify-between">
+        <h1 id="wd-dashboard-title">Dashboard</h1>
+        {currentUser && (
+          <button
+            type="button"
+            id="wd-enrollments-toggle"
+            className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
+            onClick={() => setShowAllCourses(!showAllCourses)}
+          >
+            Enrollments
+          </button>
+        )}
+      </div>
       <hr />
       <h5 className="flex flex-wrap items-center gap-2">
         New Course
@@ -91,6 +103,11 @@ export default function Dashboard() {
             key={c._id}
             course={c}
             onEdit={() => setCourse(c)}
+            enrolled={
+              currentUser ? isEnrolled(enrollments, currentUser._id, c._id) : undefined
+            }
+            onEnroll={() => currentUser && enroll(currentUser._id, c._id)}
+            onUnenroll={() => currentUser && unenroll(currentUser._id, c._id)}
           />
         ))}
       </div>

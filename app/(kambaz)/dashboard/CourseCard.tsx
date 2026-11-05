@@ -5,9 +5,15 @@ import { useCoursesStore, type Course } from "../store/coursesStore";
 export default function CourseCard({
   course,
   onEdit,
+  enrolled,
+  onEnroll,
+  onUnenroll,
 }: {
   course: Course;
   onEdit: () => void;
+  enrolled?: boolean;
+  onEnroll?: () => void;
+  onUnenroll?: () => void;
 }) {
   const deleteCourse = useCoursesStore((state) => state.deleteCourse);
   return (
@@ -58,6 +64,32 @@ export default function CourseCard({
           >
             Delete
           </button>
+          {enrolled === true && (
+            <button
+              type="button"
+              id="wd-unenroll-course-click"
+              className="ms-2 inline-flex items-center justify-center rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
+              onClick={(event) => {
+                event.preventDefault();
+                onUnenroll?.();
+              }}
+            >
+              Unenroll
+            </button>
+          )}
+          {enrolled === false && (
+            <button
+              type="button"
+              id="wd-enroll-course-click"
+              className="ms-2 inline-flex items-center justify-center rounded bg-green-600 px-3 py-1.5 text-sm font-medium text-white"
+              onClick={(event) => {
+                event.preventDefault();
+                onEnroll?.();
+              }}
+            >
+              Enroll
+            </button>
+          )}
         </div>
       </Link>
     </div>
