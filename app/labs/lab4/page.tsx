@@ -1,7 +1,31 @@
+"use client";
+
+import "@/app/labs/lab2/tailwind/utilities.css";
+import ClickEvent from "./ClickEvent";
+import PassingDataOnEvent from "./PassingDataOnEvent";
+import PassingFunctions from "./PassingFunctions";
+
 export default function Lab4() {
+  const sayHello = (message: string) => {
+    alert(message);
+  };
+  const sayMyName = () => {
+    alert("Amey Mohile");
+  };
+  const sampleFromParent = () => {
+    alert("Sample from parent");
+  };
   return (
     <div id="wd-lab4">
       <h2>Lab 4</h2>
+      <ClickEvent />
+      <PassingDataOnEvent />
+      <PassingFunctions
+        theFunction={sayHello}
+        message="Hello from Lab 4"
+        sayMyName={sayMyName}
+        theOtherFunction={sampleFromParent}
+      />
     </div>
   );
 }
