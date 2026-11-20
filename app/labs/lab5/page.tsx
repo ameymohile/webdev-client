@@ -9,6 +9,7 @@ import WorkingWithRemoteArrays from "./WorkingWithRemoteArrays";
 import HttpClient from "./HttpClient";
 import WorkingWithRemoteObjectsAsynchronously from "./WorkingWithRemoteObjectsAsync";
 import WorkingWithRemoteArraysAsynchronously from "./WorkingWithRemoteArraysAsync";
+import HelloRoute from "./HelloRoute";
 
 const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
 
@@ -27,6 +28,7 @@ export default function Lab5() {
       <HttpClient />
       <WorkingWithRemoteObjectsAsynchronously />
       <WorkingWithRemoteArraysAsynchronously />
+      <HelloRoute />
     </div>
   );
 }
