@@ -4,6 +4,7 @@ import "@/app/labs/lab2/tailwind/utilities.css";
 import Environment from "./Environment";
 import PathParameters from "./PathParameters";
 import QueryParameters from "./QueryParameters";
+import WorkingWithRemoteObjects from "./WorkingWithRemoteObjects";
 
 const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
 
@@ -17,6 +18,7 @@ export default function Lab5() {
       <Environment />
       <PathParameters />
       <QueryParameters />
+      <WorkingWithRemoteObjects />
     </div>
   );
 }
