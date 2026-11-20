@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -9,6 +9,7 @@ import {
   useAssignmentsStore,
   type Assignment,
 } from "../../../../store/assignmentsStore";
+import * as client from "../../../client";
 import { useAccountContext } from "../../../../account/AccountContext";
 
 export default function AssignmentEditor() {
@@ -16,18 +17,42 @@ export default function AssignmentEditor() {
   const assignments = useAssignmentsStore((state) => state.assignments);
   const addAssignment = useAssignmentsStore((state) => state.addAssignment);
   const updateAssignment = useAssignmentsStore((state) => state.updateAssignment);
+  const setAssignments = useAssignmentsStore((state) => state.setAssignments);
   const router = useRouter();
-  const isNew = !findAssignment(assignments, aid);
+  const existing = findAssignment(assignments, aid);
+  const isNew = aid === "new";
   const { currentUser } = useAccountContext();
   const canEdit = currentUser?.role !== "STUDENT";
   const [assignment, setAssignment] = useState<Assignment>(
     () => findAssignment(assignments, aid) ?? { ...emptyAssignment, course: cid },
   );
-  const save = () => {
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    if (existing || aid === "new") return;
+    const load = async () => {
+      setAssignments(await client.findAssignmentsForCourse(cid));
+    };
+    load();
+  }, [existing, aid, cid, setAssignments]);
+
+  useEffect(() => {
+    if (existing && !loaded) {
+      setAssignment(existing);
+      setLoaded(true);
+    }
+  }, [existing, loaded]);
+
+  const save = async () => {
     if (isNew) {
-      addAssignment({ ...assignment, course: cid });
+      const created = await client.createAssignmentForCourse(cid, {
+        ...assignment,
+        _id: undefined,
+      });
+      addAssignment(created);
     } else {
-      updateAssignment(assignment);
+      const saved = await client.updateAssignment(assignment);
+      updateAssignment(saved);
     }
     router.push(`/courses/${cid}/assignments`);
   };
@@ -184,7 +209,8 @@ export default function AssignmentEditor() {
             type="button"
             onClick={save}
             id="wd-save"
-            className="rounded bg-red-600 px-4 py-2 text-white"
+            disabled={!isNew && !loaded}
+            className="rounded bg-red-600 px-4 py-2 text-white disabled:opacity-50"
           >
             Save
           </button>
