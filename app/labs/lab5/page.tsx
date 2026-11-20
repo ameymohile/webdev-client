@@ -5,6 +5,7 @@ import Environment from "./Environment";
 import PathParameters from "./PathParameters";
 import QueryParameters from "./QueryParameters";
 import WorkingWithRemoteObjects from "./WorkingWithRemoteObjects";
+import WorkingWithRemoteArrays from "./WorkingWithRemoteArrays";
 
 const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
 
@@ -19,6 +20,7 @@ export default function Lab5() {
       <PathParameters />
       <QueryParameters />
       <WorkingWithRemoteObjects />
+      <WorkingWithRemoteArrays />
     </div>
   );
 }
