@@ -6,6 +6,7 @@ import { FaAlignJustify } from "react-icons/fa6";
 import CourseNavigation from "./Navigation";
 import Breadcrumb from "./Breadcrumb";
 import { useCoursesStore } from "../../store/coursesStore";
+import * as client from "../client";
 import { useAccountContext } from "../../account/AccountContext";
 import { isEnrolled, useEnrollmentsStore } from "../../store/enrollmentsStore";
 
@@ -17,6 +18,7 @@ export default function CoursesLayout({
   const { cid } = useParams();
   const courseId = typeof cid === "string" ? cid : "";
   const courses = useCoursesStore((state) => state.courses);
+  const setCourses = useCoursesStore((state) => state.setCourses);
   const course = courses.find((c) => c._id === courseId);
   const [showCourseNav, setShowCourseNav] = useState(true);
   const { currentUser } = useAccountContext();
@@ -24,6 +26,14 @@ export default function CoursesLayout({
   const router = useRouter();
   const allowed =
     !currentUser || isEnrolled(enrollments, currentUser._id, courseId);
+
+  useEffect(() => {
+    if (courses.length > 0) return;
+    const load = async () => {
+      setCourses(await client.fetchAllCourses());
+    };
+    load();
+  }, [courses.length, setCourses]);
 
   useEffect(() => {
     if (!allowed) router.push("/dashboard");
