@@ -23,9 +23,22 @@ export default function CoursesLayout({
   const [showCourseNav, setShowCourseNav] = useState(true);
   const { currentUser } = useAccountContext();
   const enrollments = useEnrollmentsStore((state) => state.enrollments);
+  const setEnrollments = useEnrollmentsStore((state) => state.setEnrollments);
+  const [checkedUser, setCheckedUser] = useState<string | null>(null);
   const router = useRouter();
   const allowed =
-    !currentUser || isEnrolled(enrollments, currentUser._id, courseId);
+    !currentUser ||
+    checkedUser !== currentUser._id ||
+    isEnrolled(enrollments, currentUser._id, courseId);
+
+  useEffect(() => {
+    if (!currentUser) return;
+    const load = async () => {
+      setEnrollments(await client.findMyEnrollments().catch(() => []));
+      setCheckedUser(currentUser._id);
+    };
+    load();
+  }, [currentUser, setEnrollments]);
 
   useEffect(() => {
     if (courses.length > 0) return;

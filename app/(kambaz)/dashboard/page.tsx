@@ -22,6 +22,7 @@ export default function Dashboard() {
   const enrollments = useEnrollmentsStore((state) => state.enrollments);
   const enroll = useEnrollmentsStore((state) => state.enroll);
   const unenroll = useEnrollmentsStore((state) => state.unenroll);
+  const setEnrollments = useEnrollmentsStore((state) => state.setEnrollments);
   const [showAllCourses, setShowAllCourses] = useState(false);
 
   useEffect(() => {
@@ -35,9 +36,30 @@ export default function Dashboard() {
     load();
   }, [currentUser, showAllCourses, setCourses]);
 
+  useEffect(() => {
+    if (!currentUser) return;
+    const load = async () => {
+      setEnrollments(await client.findMyEnrollments());
+    };
+    load();
+  }, [currentUser, setEnrollments]);
+
+  const onEnroll = async (courseId: string) => {
+    if (!currentUser) return;
+    await client.enrollIntoCourse(currentUser._id, courseId);
+    enroll(currentUser._id, courseId);
+  };
+  const onUnenroll = async (courseId: string) => {
+    if (!currentUser) return;
+    await client.unenrollFromCourse(currentUser._id, courseId);
+    unenroll(currentUser._id, courseId);
+    if (!showAllCourses) deleteCourse(courseId);
+  };
+
   const onAddCourse = async () => {
     const newCourse = await client.createCourse(course);
     addCourse(newCourse);
+    if (currentUser) enroll(currentUser._id, newCourse._id);
   };
   const onUpdateCourse = async () => {
     const saved = await client.updateCourse(course);
@@ -130,8 +152,8 @@ export default function Dashboard() {
             enrolled={
               currentUser ? isEnrolled(enrollments, currentUser._id, c._id) : undefined
             }
-            onEnroll={() => currentUser && enroll(currentUser._id, c._id)}
-            onUnenroll={() => currentUser && unenroll(currentUser._id, c._id)}
+            onEnroll={() => onEnroll(c._id)}
+            onUnenroll={() => onUnenroll(c._id)}
           />
         ))}
       </div>
