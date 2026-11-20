@@ -19,7 +19,7 @@ export default function Labs() {
           <Link href="/labs/lab4">Lab 4: Events, State and Stores</Link>
         </li>
         <li>
-          <Link href="/labs/lab5">Lab 5</Link>
+          <Link href="/labs/lab5">Lab 5: HTTP Servers</Link>
         </li>
         <li>
           <Link href="/" id="wd-kambaz-link">
