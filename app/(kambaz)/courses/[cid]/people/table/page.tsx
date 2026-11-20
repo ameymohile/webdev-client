@@ -1,31 +1,37 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { FaUserCircle } from "react-icons/fa";
 import { emptyUser, type User } from "../../../../account/AccountContext";
-import { useEnrollmentsStore } from "../../../../store/enrollmentsStore";
 import { useUsersStore } from "../../../../store/usersStore";
+import * as client from "../client";
 
 export default function PeopleTable() {
   const { cid } = useParams<{ cid: string }>();
-  const users = useUsersStore((state) => state.users);
+  const enrolled = useUsersStore((state) => state.users);
   const addUser = useUsersStore((state) => state.addUser);
-  const enrollments = useEnrollmentsStore((state) => state.enrollments);
-  const enroll = useEnrollmentsStore((state) => state.enroll);
-  const unenroll = useEnrollmentsStore((state) => state.unenroll);
+  const removeUser = useUsersStore((state) => state.removeUser);
+  const setUsers = useUsersStore((state) => state.setUsers);
   const [person, setPerson] = useState<User>(emptyUser);
-  const enrolled = users.filter((usr) =>
-    enrollments.some(
-      (enrollment) => enrollment.user === usr._id && enrollment.course === cid,
-    ),
-  );
-  const addPerson = () => {
+
+  useEffect(() => {
+    const load = async () => {
+      setUsers(await client.findUsersForCourse(cid));
+    };
+    load();
+  }, [cid, setUsers]);
+
+  const addPerson = async () => {
     if (person.firstName.trim() === "" || person.lastName.trim() === "") return;
-    const _id = crypto.randomUUID();
-    addUser({ ...person, _id });
-    enroll(_id, cid);
+    const created = await client.createUser({ ...person, _id: undefined });
+    await client.enrollUser(created._id, cid);
+    addUser(created);
     setPerson(emptyUser);
+  };
+  const removePerson = async (userId: string) => {
+    await client.unenrollUser(userId, cid);
+    removeUser(userId);
   };
   return (
     <div id="wd-people-table" className="overflow-x-auto">
@@ -92,7 +98,7 @@ export default function PeopleTable() {
                 <button
                   type="button"
                   className="rounded bg-neutral-200 px-2 py-0.5 text-xs"
-                  onClick={() => unenroll(user._id, cid)}
+                  onClick={() => removePerson(user._id)}
                 >
                   Remove
                 </button>
