@@ -11,6 +11,7 @@ export type User = {
   lastName: string;
   username: string;
   role: string;
+  email?: string;
   loginId?: string;
   section?: string;
   lastActivity?: string;
