@@ -47,7 +47,7 @@ export default function TOC() {
         <a href="https://github.com/ameymohile/webdev-server" id="wd-toc-server-github">Node Server Repo</a>
       </li>
       <li>
-        <a href="https://webdev-server-82c2.onrender.com" id="wd-toc-server-root">Node Server on Render</a>
+        <a href="https://webdev-server-ch6-ksvm.onrender.com" id="wd-toc-server-root">Node Server on Render</a>
       </li>
       <li>Amey Mohile, robotics guy learning the web</li>
     </ul>

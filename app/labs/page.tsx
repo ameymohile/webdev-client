@@ -38,7 +38,7 @@ export default function Labs() {
         My Node server repo
       </a>
       <br />
-      <a href="https://webdev-server-82c2.onrender.com" id="wd-server-root">
+      <a href="https://webdev-server-ch6-ksvm.onrender.com" id="wd-server-root">
         My Node server on Render
       </a>
     </div>
