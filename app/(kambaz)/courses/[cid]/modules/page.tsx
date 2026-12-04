@@ -34,8 +34,9 @@ export default function Modules() {
     deleteModule(moduleId);
   };
   const onUpdateModule = async (module: CourseModule) => {
-    const saved = await client.updateModule(module);
-    updateModule(saved);
+    // server sends back a status, not the module, so keep our copy
+    await client.updateModule(module);
+    updateModule(module);
   };
 
   return (
