@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { FaPencilAlt } from "react-icons/fa";
 import * as client from "../client";
-import { quizPoints, type Quiz } from "../types";
+import { quizPoints, type Attempt, type Quiz } from "../types";
+import Results from "../Results";
+import { availability } from "../dates";
 import { useAccountContext } from "../../../../account/AccountContext";
 
 const yesNo = (b: boolean) => (b ? "Yes" : "No");
@@ -15,16 +17,19 @@ export default function QuizDetails() {
   const { currentUser } = useAccountContext();
   const isStudent = !["FACULTY", "ADMIN"].includes(currentUser?.role ?? "");
   const [quiz, setQuiz] = useState<Quiz | null>(null);
+  const [last, setLast] = useState<{ attempt: Attempt | null; count: number }>({ attempt: null, count: 0 });
 
   useEffect(() => {
     const load = async () => {
       setQuiz(await client.findQuizById(qid));
+      setLast(await client.findLastAttempt(qid));
     };
     load();
   }, [qid]);
 
   if (!quiz) return <p>Loading...</p>;
 
+  const allowed = quiz.multipleAttempts ? quiz.howManyAttempts : 1;
   const rows: [string, string | number][] = [
     ["Quiz Type", quiz.quizType],
     ["Points", quizPoints(quiz)],
@@ -67,13 +72,36 @@ export default function QuizDetails() {
           <p className="mb-3 text-neutral-700">
             {quiz.questions.length} questions, {quizPoints(quiz)} points, {quiz.timeLimit} minutes
           </p>
-          <Link
-            id="wd-start-quiz"
-            href={`/courses/${cid}/quizzes/${qid}/take`}
-            className="rounded bg-red-600 px-4 py-2 text-white"
-          >
-            Start Quiz
-          </Link>
+          <p className="mb-3 text-sm text-neutral-600">
+            Attempts used: {last.count} of {allowed}
+          </p>
+          {availability(quiz) !== "Available" ? (
+            <p id="wd-quiz-closed" className="text-neutral-700">{availability(quiz)}</p>
+          ) : last.count < allowed ? (
+            <Link
+              id="wd-start-quiz"
+              href={`/courses/${cid}/quizzes/${qid}/take`}
+              className="rounded bg-red-600 px-4 py-2 text-white"
+            >
+              {last.count === 0 ? "Start Quiz" : "Take Again"}
+            </Link>
+          ) : (
+            <p id="wd-no-attempts" className="text-neutral-700">No attempts left.</p>
+          )}
+          {/* students only ever see their latest try */}
+          {last.attempt && (
+            <div className="mt-6">
+              <h2 className="mb-2 text-lg font-semibold">Last attempt</h2>
+              <Results
+                quiz={quiz}
+                answers={last.attempt.answers}
+                results={last.attempt.results}
+                score={last.attempt.score}
+                total={last.attempt.total}
+                when={last.attempt.submittedAt}
+              />
+            </div>
+          )}
         </div>
       ) : (
         <table className="mb-6">
