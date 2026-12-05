@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import * as client from "../../client";
 import { quizPoints, type Quiz } from "../../types";
 import Editor from "../../Editor";
+import Questions from "./Questions";
 
 export default function QuizEditor() {
   const { cid, qid } = useParams<{ cid: string; qid: string }>();
@@ -169,7 +170,7 @@ export default function QuizEditor() {
           </div>
         </div>
       ) : (
-        <p className="text-neutral-600">Questions go here.</p>
+        <Questions quiz={quiz} setQuiz={setQuiz} />
       )}
 
       <hr className="my-6" />
