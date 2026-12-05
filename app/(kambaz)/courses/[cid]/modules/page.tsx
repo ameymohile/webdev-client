@@ -6,6 +6,7 @@ import Module from "./Module";
 import ModulesControls from "./ModulesControls";
 import * as client from "../../client";
 import { useModulesStore, type CourseModule } from "../../../store/modulesStore";
+import { useAccountContext } from "../../../account/AccountContext";
 
 export default function Modules() {
   const { cid } = useParams();
@@ -15,6 +16,9 @@ export default function Modules() {
   const addModule = useModulesStore((state) => state.addModule);
   const deleteModule = useModulesStore((state) => state.deleteModule);
   const updateModule = useModulesStore((state) => state.updateModule);
+  const { currentUser } = useAccountContext();
+  // students can look at modules but not change them
+  const canEdit = currentUser?.role !== "STUDENT";
 
   useEffect(() => {
     const load = async () => {
@@ -41,7 +45,7 @@ export default function Modules() {
 
   return (
     <div>
-      <ModulesControls onAddModule={onAddModule} />
+      {canEdit && <ModulesControls onAddModule={onAddModule} />}
       <ul id="wd-modules" className="m-0 list-none p-0">
         {modules.map((module) => (
           <Module
@@ -49,6 +53,7 @@ export default function Modules() {
             module={module}
             onUpdateModule={onUpdateModule}
             onRemoveModule={onRemoveModule}
+            canEdit={canEdit}
           />
         ))}
       </ul>
