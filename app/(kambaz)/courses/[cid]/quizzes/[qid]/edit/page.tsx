@@ -6,6 +6,8 @@ import * as client from "../../client";
 import { quizPoints, type Quiz } from "../../types";
 import Editor from "../../Editor";
 import Questions from "./Questions";
+import ErrorList from "../../ErrorList";
+import { detailsErrors } from "../../validation";
 
 export default function QuizEditor() {
   const { cid, qid } = useParams<{ cid: string; qid: string }>();
@@ -13,6 +15,8 @@ export default function QuizEditor() {
   const searchParams = useSearchParams();
   const [tab, setTab] = useState(searchParams.get("tab") === "questions" ? "questions" : "details");
   const [quiz, setQuiz] = useState<Quiz | null>(null);
+  // which button was clicked, so errors show up and then clear as they get fixed
+  const [tried, setTried] = useState<"save" | "publish" | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -24,7 +28,13 @@ export default function QuizEditor() {
   if (!quiz) return <p>Loading...</p>;
 
   const set = (changes: Partial<Quiz>) => setQuiz({ ...quiz, ...changes });
+  // a quiz that ends up published, either way, needs questions
+  const errors = tried ? detailsErrors(quiz, tried === "publish" || quiz.published) : [];
   const save = async (publish: boolean) => {
+    if (detailsErrors(quiz, publish || quiz.published).length > 0) {
+      setTried(publish ? "publish" : "save");
+      return;
+    }
     // questions save themselves on the Questions tab, so leave them out here
     const details: Partial<Quiz> = { ...quiz };
     delete details.questions;
@@ -174,6 +184,7 @@ export default function QuizEditor() {
       )}
 
       <hr className="my-6" />
+      <ErrorList id="wd-quiz-errors" errors={errors} />
       <div className="flex justify-end gap-2">
         <button type="button" id="wd-quiz-cancel" onClick={() => router.push(`/courses/${cid}/quizzes`)} className="rounded border bg-neutral-100 px-3 py-1.5">
           Cancel
