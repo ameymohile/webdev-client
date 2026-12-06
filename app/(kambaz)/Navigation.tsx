@@ -3,7 +3,7 @@
 import { AiOutlineDashboard } from "react-icons/ai";
 import { IoCalendarOutline } from "react-icons/io5";
 import { LiaBookSolid } from "react-icons/lia";
-import { FaInbox, FaRegCircleUser, FaFlask } from "react-icons/fa6";
+import { FaInbox, FaRegCircleUser, FaFlask, FaHouse } from "react-icons/fa6";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -19,6 +19,7 @@ const LINKS = [
 export default function KambazNavigation() {
   const pathname = usePathname() ?? "";
   const accountActive = pathname.includes("/account");
+  const landingActive = pathname === "/";
 
   return (
     <nav
@@ -41,6 +42,16 @@ export default function KambazNavigation() {
           className="mx-auto"
         />
       </a>
+      <Link
+        href="/"
+        id="wd-landing-link"
+        className={`block py-3 text-center text-sm no-underline ${
+          landingActive ? "bg-white text-red-600" : "bg-black text-white"
+        }`}
+      >
+        <FaHouse className="inline-block text-3xl text-red-500" /> <br />
+        Landing Page
+      </Link>
       <Link
         href="/account"
         id="wd-account-link"

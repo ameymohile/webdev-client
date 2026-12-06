@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { useAccountContext } from "./AccountContext";
 import * as client from "./client";
 
@@ -26,7 +27,9 @@ export default function Session({
     fetchProfile();
   }, [setCurrentUser]);
 
-  if (pending) {
+  // the landing page needs no user, so don't hide it while the server wakes up
+  const pathname = usePathname();
+  if (pending && pathname !== "/") {
     return null;
   }
   return children;
