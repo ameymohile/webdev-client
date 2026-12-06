@@ -6,6 +6,8 @@ import type { Question } from "../../types";
 import Editor from "../../Editor";
 import ChoicesEditor from "./ChoicesEditor";
 import AnswersEditor from "./AnswersEditor";
+import ErrorList from "../../ErrorList";
+import { questionErrors } from "../../validation";
 
 const TYPE_NAMES = { MC: "Multiple Choice", TF: "True/False", FILL: "Fill in the Blank" };
 
@@ -29,6 +31,17 @@ export default function QuestionEditor({
   // work on a copy so cancel can throw the changes away
   const [draft, setDraft] = useState<Question>(question);
   const set = (changes: Partial<Question>) => setDraft({ ...draft, ...changes });
+  // only start showing errors once they try to save
+  const [tried, setTried] = useState(false);
+  const errors = tried ? questionErrors(draft) : [];
+  const save = () => {
+    if (questionErrors(draft).length > 0) {
+      setTried(true);
+      return;
+    }
+    setTried(false);
+    onSave(draft);
+  };
 
   if (!editing) {
     return (
@@ -114,11 +127,14 @@ export default function QuestionEditor({
       {draft.type === "FILL" && (
         <AnswersEditor answers={draft.answers} onChange={(answers) => set({ answers })} />
       )}
-      <div className="mt-4 flex gap-2">
-        <button type="button" className="wd-cancel-question rounded border bg-neutral-100 px-3 py-1.5" onClick={onCancel}>
+      <div className="mt-4">
+        <ErrorList id={`wd-question-errors-${question._id}`} errors={errors} />
+      </div>
+      <div className="flex gap-2">
+        <button type="button" className="wd-cancel-question rounded border bg-neutral-100 px-3 py-1.5" onClick={() => { setTried(false); onCancel(); }}>
           Cancel
         </button>
-        <button type="button" className="wd-save-question rounded bg-red-600 px-3 py-1.5 text-white" onClick={() => onSave(draft)}>
+        <button type="button" className="wd-save-question rounded bg-red-600 px-3 py-1.5 text-white" onClick={save}>
           Update Question
         </button>
       </div>

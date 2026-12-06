@@ -48,7 +48,14 @@ export default function Questions({
     setDrafts(drafts.filter((d) => d._id !== id));
     setEditing(editing.filter((e) => e !== id));
   };
+  const [notice, setNotice] = useState("");
   const remove = async (id: string) => {
+    // students could open a published quiz with nothing in it
+    if (quiz.published && quiz.questions.length === 1) {
+      setNotice("A published quiz needs at least one question. Unpublish it first to remove the last one.");
+      return;
+    }
+    setNotice("");
     const questions = quiz.questions.filter((q) => q._id !== id);
     await client.updateQuiz({ _id: quiz._id, questions });
     setQuiz({ ...quiz, questions });
@@ -60,6 +67,7 @@ export default function Questions({
       <div className="mb-3 text-right text-sm text-neutral-600">
         Points <span id="wd-questions-points">{quizPoints(quiz)}</span>
       </div>
+      {notice && <p id="wd-questions-notice" className="mb-3 rounded bg-red-50 p-3 text-sm text-red-700">{notice}</p>}
       {quiz.questions.length + drafts.length === 0 && (
         <p className="mb-3 text-neutral-600">No questions yet.</p>
       )}
