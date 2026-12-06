@@ -4,7 +4,7 @@ Kambaz Quizzes is our CS 5610 final project. It adds quizzes to the Kambaz app f
 
 - [Vercel deployment for the project branch](https://vercel.com/ameys-projects-cdba8893/webdev-client/8z5xvF5vi9FJXqrDXdYXUq8uUvFR)
 - [Backend repository and setup](https://github.com/ameymohile/webdev-server/tree/project)
-- [Project backend deployment placeholder](https://webdev-server-ch6-ksvm.onrender.com)
+- [Project backend](https://webdev-server-project-7wks.onrender.com)
 - [Design and user guide](DESIGN-AND-USER-GUIDE.md)
 
 ## Run locally
