@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { FaPlus } from "react-icons/fa";
 import PeopleTable from "../../courses/[cid]/people/Table";
 import * as client from "../client";
+import { useAccountContext } from "../AccountContext";
 
 export type User = {
   _id: string;
@@ -22,14 +24,22 @@ export default function Users() {
   const [users, setUsers] = useState<User[]>([]);
   const [role, setRole] = useState("");
   const [name, setName] = useState("");
+  const { currentUser } = useAccountContext();
+  const router = useRouter();
+  const isAdmin = currentUser?.role === "ADMIN";
 
   const fetchUsers = async () => {
     setUsers((await client.findAllUsers()) as User[]);
   };
 
   useEffect(() => {
+    // the users list is for admins only
+    if (!isAdmin) {
+      router.replace(currentUser ? "/account/profile" : "/account/signin");
+      return;
+    }
     void fetchUsers();
-  }, []);
+  }, [isAdmin]);
 
   const filterUsersByRole = async (next: string) => {
     setRole(next);
@@ -54,6 +64,8 @@ export default function Users() {
     })) as User;
     setUsers([...users, user]);
   };
+
+  if (!isAdmin) return null;
 
   return (
     <div id="wd-account-users">

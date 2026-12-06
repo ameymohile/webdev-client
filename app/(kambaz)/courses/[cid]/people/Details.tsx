@@ -5,6 +5,7 @@ import { FaCheck, FaUserCircle } from "react-icons/fa";
 import { FaPencil } from "react-icons/fa6";
 import { IoCloseSharp } from "react-icons/io5";
 import * as client from "../../../account/client";
+import { useAccountContext } from "../../../account/AccountContext";
 import type { User } from "../../../account/users/page";
 
 export default function PeopleDetails({
@@ -17,6 +18,9 @@ export default function PeopleDetails({
   const [user, setUser] = useState<Partial<User>>({});
   const [name, setName] = useState("");
   const [editing, setEditing] = useState(false);
+  const { currentUser } = useAccountContext();
+  // only admins can change or remove other people
+  const isAdmin = currentUser?.role === "ADMIN";
 
   const fetchUser = async () => {
     if (!uid) return;
@@ -52,14 +56,14 @@ export default function PeopleDetails({
       </div>
       <hr />
       <div className="text-lg text-red-700">
-        {!editing && (
+        {isAdmin && !editing && (
           <FaPencil onClick={() => setEditing(true)} className="wd-edit float-end mt-2 cursor-pointer text-base" />
         )}
         {editing && (
           <FaCheck onClick={() => void saveUser()} className="wd-save float-end me-2 mt-2 cursor-pointer text-base" />
         )}
         {!editing && (
-          <div onClick={() => setEditing(true)} className="wd-name">
+          <div onClick={() => isAdmin && setEditing(true)} className="wd-name">
             {user.firstName} {user.lastName}
           </div>
         )}
@@ -97,9 +101,11 @@ export default function PeopleDetails({
       <br />
       <b>Total Activity:</b> <span className="wd-total-activity">{user.totalActivity}</span>
       <hr />
-      <button onClick={() => void removeUser()} type="button" className="wd-delete float-end rounded bg-red-600 px-3 py-1 text-sm text-white">
-        Delete
-      </button>
+      {isAdmin && (
+        <button onClick={() => void removeUser()} type="button" className="wd-delete float-end rounded bg-red-600 px-3 py-1 text-sm text-white">
+          Delete
+        </button>
+      )}
       <button onClick={onClose} type="button" className="wd-cancel float-end me-2 rounded bg-neutral-200 px-3 py-1 text-sm">
         Cancel
       </button>
