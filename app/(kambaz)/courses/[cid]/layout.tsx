@@ -26,10 +26,11 @@ export default function CoursesLayout({
   const setEnrollments = useEnrollmentsStore((state) => state.setEnrollments);
   const [checkedUser, setCheckedUser] = useState<string | null>(null);
   const router = useRouter();
+  // signed out users go sign in first, otherwise a quiz loads fine and then fails on submit
   const allowed =
-    !currentUser ||
-    checkedUser !== currentUser._id ||
-    isEnrolled(enrollments, currentUser._id, courseId);
+    !!currentUser &&
+    (checkedUser !== currentUser._id ||
+      isEnrolled(enrollments, currentUser._id, courseId));
 
   useEffect(() => {
     if (!currentUser) return;
@@ -49,8 +50,8 @@ export default function CoursesLayout({
   }, [courses.length, setCourses]);
 
   useEffect(() => {
-    if (!allowed) router.push("/dashboard");
-  }, [allowed, router]);
+    if (!allowed) router.push(currentUser ? "/dashboard" : "/account/signin");
+  }, [allowed, currentUser, router]);
 
   if (!allowed) return null;
 
