@@ -22,7 +22,7 @@ export default function AssignmentEditor() {
   const existing = findAssignment(assignments, aid);
   const isNew = aid === "new";
   const { currentUser } = useAccountContext();
-  const canEdit = currentUser?.role !== "STUDENT";
+  const canEdit = !!currentUser && currentUser.role !== "STUDENT";
   const [assignment, setAssignment] = useState<Assignment>(
     () => findAssignment(assignments, aid) ?? { ...emptyAssignment, course: cid },
   );

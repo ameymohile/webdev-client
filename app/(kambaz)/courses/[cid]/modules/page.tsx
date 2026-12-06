@@ -18,7 +18,7 @@ export default function Modules() {
   const updateModule = useModulesStore((state) => state.updateModule);
   const { currentUser } = useAccountContext();
   // students can look at modules but not change them
-  const canEdit = currentUser?.role !== "STUDENT";
+  const canEdit = !!currentUser && currentUser.role !== "STUDENT";
 
   useEffect(() => {
     const load = async () => {

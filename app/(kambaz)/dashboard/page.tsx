@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import CourseCard from "./CourseCard";
 import {
   emptyCourse,
@@ -17,21 +18,25 @@ export default function Dashboard() {
   const [enrolledIds, setEnrolledIds] = useState<string[]>([]);
   const { currentUser } = useAccountContext();
   const [showAll, setShowAll] = useState(false);
-  const canEdit = currentUser?.role !== "STUDENT";
-  // signed in you only see your own courses, unless you open the full list to enroll
-  const shown =
-    currentUser && !showAll
-      ? courses.filter((c) => enrolledIds.includes(c._id))
-      : courses;
+  const router = useRouter();
+  const canEdit = !!currentUser && currentUser.role !== "STUDENT";
+  // you only see your own courses, unless you open the full list to enroll
+  const shown = showAll
+    ? courses
+    : courses.filter((c) => enrolledIds.includes(c._id));
 
   const reload = async () => {
     setCourses(await client.fetchAllCourses());
-    // signed out there are no "my courses" to ask for
-    const mine = currentUser ? await client.findMyCourses() : [];
+    const mine = await client.findMyCourses();
     setEnrolledIds(mine.map((item: Course) => item._id));
   };
 
   useEffect(() => {
+    // the dashboard is only for signed in users
+    if (!currentUser) {
+      router.replace("/account/signin");
+      return;
+    }
     reload();
   }, [currentUser]);
 
@@ -50,20 +55,20 @@ export default function Dashboard() {
     await reload();
   };
 
+  if (!currentUser) return null;
+
   return (
     <div id="wd-dashboard">
       <h1 id="wd-dashboard-title" className="flex items-center justify-between">
         Dashboard
-        {currentUser && (
-          <button
-            type="button"
-            id="wd-enrollments-toggle"
-            className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
-            onClick={() => setShowAll(!showAll)}
-          >
-            {showAll ? "My Courses" : "All Courses"}
-          </button>
-        )}
+        <button
+          type="button"
+          id="wd-enrollments-toggle"
+          className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
+          onClick={() => setShowAll(!showAll)}
+        >
+          {showAll ? "My Courses" : "All Courses"}
+        </button>
       </h1>
       <hr />
       {canEdit && (
@@ -105,7 +110,7 @@ export default function Dashboard() {
           <hr />
         </>
       )}
-      <h2 id="wd-dashboard-published">{currentUser && !showAll ? "My Courses" : "Published Courses"} ({shown.length})</h2>
+      <h2 id="wd-dashboard-published">{showAll ? "Published Courses" : "My Courses"} ({shown.length})</h2>
       <hr />
       <div
         id="wd-dashboard-courses"

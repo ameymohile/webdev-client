@@ -19,7 +19,7 @@ export default function Assignments() {
     (assignment) => assignment.course === cid,
   );
   const { currentUser } = useAccountContext();
-  const canEdit = currentUser?.role !== "STUDENT";
+  const canEdit = !!currentUser && currentUser.role !== "STUDENT";
   const [toDelete, setToDelete] = useState<Assignment | null>(null);
 
   useEffect(() => {
