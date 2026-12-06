@@ -34,7 +34,10 @@ export default function TakeQuiz() {
       setAttempt(await client.submitAttempt(qid, answers, code));
     } catch (e) {
       // keep the answers on screen and say what went wrong
-      setError((e as { response?: { data?: { message?: string } } }).response?.data?.message ?? "Could not submit, try again");
+      const response = (e as { response?: { status?: number; data?: { message?: string } } }).response;
+      setError(response?.status === 401
+        ? "Your session has expired. Sign in again in another tab, then submit."
+        : response?.data?.message ?? "Could not submit, try again");
     }
   };
   const back = (
