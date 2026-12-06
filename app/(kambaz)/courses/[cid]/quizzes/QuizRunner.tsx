@@ -27,7 +27,8 @@ export default function QuizRunner({
   const [answers, setAnswers] = useState<Answers>({});
   const [sending, setSending] = useState(false);
   const [current, setCurrent] = useState(0);
-  const limit = (quiz.timeLimit || 0) * 60;
+  // no timer when there is nothing to answer
+  const limit = quiz.questions.length === 0 ? 0 : (quiz.timeLimit || 0) * 60;
   const [secondsLeft, setSecondsLeft] = useState(limit);
   // shuffle once when the quiz opens, not on every render
   const [choices] = useState<Record<string, Choice[]>>(() =>
@@ -72,6 +73,10 @@ export default function QuizRunner({
     }, 1000);
     return () => clearInterval(timer);
   }, [limit]);
+
+  if (quiz.questions.length === 0) {
+    return <p id="wd-quiz-no-questions" className="text-neutral-700">This quiz has no questions yet.</p>;
+  }
 
   const oneAtATime = quiz.oneQuestionAtATime && quiz.questions.length > 1;
   // locking only makes sense one question at a time: you can't go back to an earlier one

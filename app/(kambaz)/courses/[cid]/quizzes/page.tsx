@@ -21,6 +21,7 @@ export default function Quizzes() {
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<"title" | "due" | "available" | "">("");
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     const load = async () => {
@@ -45,6 +46,13 @@ export default function Quizzes() {
     router.push(`/courses/${cid}/quizzes/${quiz._id}`);
   };
   const togglePublish = async (quiz: Quiz) => {
+    // an empty quiz would show students nothing to answer
+    if (!quiz.published && quiz.questions.length === 0) {
+      setNotice(`Add at least one question to "${quiz.title}" before publishing it.`);
+      setMenuFor(null);
+      return;
+    }
+    setNotice("");
     const saved = await client.updateQuiz({ ...quiz, published: !quiz.published });
     setQuizzes(quizzes.map((q) => (q._id === quiz._id ? saved : q)));
     setMenuFor(null);
@@ -82,6 +90,7 @@ export default function Quizzes() {
           </button>
         )}
       </div>
+      {notice && <p id="wd-quizzes-notice" className="mb-3 rounded bg-red-50 p-3 text-sm text-red-700">{notice}</p>}
       <h3 className="mb-3 rounded bg-neutral-200 p-3 text-lg">Assignment Quizzes</h3>
       {sorted.length === 0 && (
         <p id="wd-quizzes-empty" className="text-neutral-600">
